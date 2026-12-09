@@ -122,14 +122,14 @@ DriverNode::DriverNode(const rclcpp::NodeOptions & node_options)
 
   /** Init default system parameter */
   int xfer_format = kPointCloud2Msg;
-  int multi_topic = 0;
+  int multi_topic = 1;
   int data_src = kSourceRawLidar;
   double publish_freq = 10.0; /* Hz */
   int output_type = kOutputToRos;
   std::string frame_id;
 
-  this->declare_parameter("xfer_format", xfer_format);
-  this->declare_parameter("multi_topic", 0);
+  this->declare_parameter("xfer_format", 0);
+  this->declare_parameter("multi_topic", 1);
   this->declare_parameter("data_src", data_src);
   this->declare_parameter("publish_freq", 10.0);
   this->declare_parameter("output_data_type", output_type);

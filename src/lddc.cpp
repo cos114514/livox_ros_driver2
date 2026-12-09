@@ -210,6 +210,14 @@ void Lddc::PublishPointcloud2(LidarDataQueue *queue, uint8_t index) {
     PointCloud2 cloud;
     uint64_t timestamp = 0;
     InitPointcloud2Msg(pkg, cloud, timestamp);
+    if (use_multi_topic_) {
+      std::string ip = IpNumToString(lds_->lidars_[index].handle);
+      if (ip == "192.168.1.111") {
+        cloud.header.frame_id = "front_lidar";
+      } else if (ip == "192.168.1.141") {
+        cloud.header.frame_id = "rear_lidar";
+      }
+    }
     PublishPointcloud2Data(index, timestamp, cloud);
   }
 }
@@ -225,6 +233,14 @@ void Lddc::PublishCustomPointcloud(LidarDataQueue *queue, uint8_t index) {
 
     CustomMsg livox_msg;
     InitCustomMsg(livox_msg, pkg, index);
+    if (use_multi_topic_) {
+      std::string ip = IpNumToString(lds_->lidars_[index].handle);
+      if (ip == "192.168.1.111") {
+        livox_msg.header.frame_id = "front_lidar";
+      } else if (ip == "192.168.1.141") {
+        livox_msg.header.frame_id = "rear_lidar";
+      }
+    }
     FillPointsToCustomMsg(livox_msg, pkg);
     PublishCustomPointData(livox_msg, index);
   }
@@ -505,6 +521,14 @@ void Lddc::PublishImuData(LidarImuDataQueue& imu_data_queue, const uint8_t index
   ImuMsg imu_msg;
   uint64_t timestamp;
   InitImuMsg(imu_data, imu_msg, timestamp);
+  if (use_multi_topic_) {
+    std::string ip = IpNumToString(lds_->lidars_[index].handle);
+    if (ip == "192.168.1.111") {
+      imu_msg.header.frame_id = "front_lidar";
+    } else if (ip == "192.168.1.141") {
+      imu_msg.header.frame_id = "rear_lidar";
+    }
+  }
 
 #ifdef BUILDING_ROS1
   PublisherPtr publisher_ptr = GetCurrentImuPublisher(index);
@@ -647,8 +671,14 @@ std::shared_ptr<rclcpp::PublisherBase> Lddc::GetCurrentPublisher(uint8_t handle)
       memset(name_str, 0, sizeof(name_str));
 
       std::string ip_string = IpNumToString(lds_->lidars_[handle].handle);
-      snprintf(name_str, sizeof(name_str), "livox/lidar_%s",
-          ReplacePeriodByUnderline(ip_string).c_str());
+      if (ip_string == "192.168.1.111") {
+        snprintf(name_str, sizeof(name_str), "/livox/front/lidar");
+      } else if (ip_string == "192.168.1.141") {
+        snprintf(name_str, sizeof(name_str), "/livox/rear/lidar");
+      } else {
+        snprintf(name_str, sizeof(name_str), "livox/lidar_%s",
+            ReplacePeriodByUnderline(ip_string).c_str());
+      }
       std::string topic_name(name_str);
       queue_size = queue_size * 2; // queue size is 64 for only one lidar
       private_pub_[handle] = CreatePublisher(transfer_format_, topic_name, queue_size);
@@ -671,8 +701,14 @@ std::shared_ptr<rclcpp::PublisherBase> Lddc::GetCurrentImuPublisher(uint8_t hand
       char name_str[48];
       memset(name_str, 0, sizeof(name_str));
       std::string ip_string = IpNumToString(lds_->lidars_[handle].handle);
-      snprintf(name_str, sizeof(name_str), "livox/imu_%s",
-          ReplacePeriodByUnderline(ip_string).c_str());
+      if (ip_string == "192.168.1.111") {
+        snprintf(name_str, sizeof(name_str), "/livox/front/imu");
+      } else if (ip_string == "192.168.1.141") {
+        snprintf(name_str, sizeof(name_str), "/livox/rear/imu");
+      } else {
+        snprintf(name_str, sizeof(name_str), "livox/imu_%s",
+            ReplacePeriodByUnderline(ip_string).c_str());
+      }
       std::string topic_name(name_str);
       queue_size = queue_size * 2; // queue size is 64 for only one lidar
       private_imu_pub_[handle] = CreatePublisher(kLivoxImuMsg, topic_name,
